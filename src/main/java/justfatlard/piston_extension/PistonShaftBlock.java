@@ -2,6 +2,8 @@ package justfatlard.piston_extension;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -52,6 +54,17 @@ public class PistonShaftBlock extends DirectionalBlock {
 
 		return behind.getBlock() == PistonExtension.PISTON_SHAFT
 				&& behind.getValue(FACING) == facing;
+	}
+
+	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		PistonExtension.playerBreaksPart(level, pos, state.getValue(FACING), player);
+		return super.playerWillDestroy(level, pos, state, player);
+	}
+
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
+		if (!moved) PistonExtension.partRemoved(level, pos, state.getValue(FACING));
 	}
 
 	@Override

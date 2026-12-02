@@ -4,6 +4,8 @@ import justfatlard.piston_extension.PistonExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.piston.PistonHeadBlock;
@@ -43,6 +45,23 @@ public class PistonHeadBlockMixin {
 			BlockPos pos, boolean moved, CallbackInfo ci) {
 		if (moved) {
 			ci.cancel();
+		} else if (pistonExtension$onShaft(state, level, pos)) {
+			PistonExtension.partRemoved(level, pos, state.getValue(DirectionalBlock.FACING));
+			ci.cancel();
 		}
+	}
+
+	/** Vanilla only looks one block back for the base; on a long piston that block is a shaft. */
+	@Inject(method = "playerWillDestroy", at = @At("HEAD"))
+	private void pistonExtension$onPlayerWillDestroy(Level level, BlockPos pos, BlockState state,
+			Player player, CallbackInfoReturnable<BlockState> cir) {
+		if (pistonExtension$onShaft(state, level, pos)) {
+			PistonExtension.playerBreaksPart(level, pos, state.getValue(DirectionalBlock.FACING), player);
+		}
+	}
+
+	private static boolean pistonExtension$onShaft(BlockState state, LevelReader level, BlockPos pos) {
+		Direction facing = state.getValue(DirectionalBlock.FACING);
+		return level.getBlockState(pos.relative(facing.getOpposite())).getBlock() == PistonExtension.PISTON_SHAFT;
 	}
 }

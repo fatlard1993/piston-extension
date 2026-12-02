@@ -21,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
@@ -177,6 +178,43 @@ public class PistonExtension implements ModInitializer {
 				justfatlard.piston_extension.integration.CrushIntegration.pinned(level, item, filled);
 			}
 		}
+	}
+
+	/**
+	 * The extended long piston a shaft or head at {@code pos} belongs to, walking back along its
+	 * shafts, or null when there is none.
+	 */
+	public static BlockPos findBase(LevelReader level, BlockPos pos, Direction facing) {
+		BlockPos p = pos.relative(facing.getOpposite());
+		for (int i = 0; i < 3; i++) {
+			BlockState s = level.getBlockState(p);
+			if (s.getBlock() instanceof PistonBaseBlock
+					&& s.getValue(PistonBaseBlock.EXTENDED)
+					&& s.getValue(DirectionalBlock.FACING) == facing) {
+				return p;
+			}
+			if (s.getBlock() != PISTON_SHAFT || s.getValue(DirectionalBlock.FACING) != facing) {
+				return null;
+			}
+			p = p.relative(facing.getOpposite());
+		}
+		return null;
+	}
+
+	/**
+	 * A player about to break a shaft or head: in creative, the base goes with it and drops
+	 * nothing, as vanilla does for the head of a short piston.
+	 */
+	public static void playerBreaksPart(Level level, BlockPos pos, Direction facing, Player player) {
+		if (level.isClientSide() || !player.preventsBlockDrops()) return;
+		BlockPos base = findBase(level, pos, facing);
+		if (base != null) level.destroyBlock(base, false);
+	}
+
+	/** A shaft or head gone, not by the piston's own hand: the base breaks too, and drops. */
+	public static void partRemoved(ServerLevel level, BlockPos pos, Direction facing) {
+		BlockPos base = findBase(level, pos, facing);
+		if (base != null) level.destroyBlock(base, true);
 	}
 
 	public static BlockPos offsetPos(BlockPos pos, Direction dir, int distance) {
