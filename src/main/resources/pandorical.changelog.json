@@ -3,6 +3,10 @@
 		"Pistons that push up to three blocks instead of one. Right-click a powered piston with an empty hand to cycle how far it reaches."
 	],
 	"versions": {
+		"1.1.5": [
+			"Vertical long pistons draw their shaft flush against the body again.",
+			"Breaking a long piston at its head or a shaft breaks the whole piston, as breaking a vanilla piston's head does."
+		],
 		"1.1.4": [
 			"A new piston no longer takes on the reach of a long piston that once stood in its place."
 		],
