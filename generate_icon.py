@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Generate Piston Extension's mod menu icon: an extended piston, composed
-from the vanilla piston_side texture.
+"""Generate Piston Extension's mod menu icon: three pistons, side on, pushed out
+one, two and three blocks.
+
+Each is built the way vanilla builds an extended piston, from piston_side.png:
+the stone base (the texture's lower twelve rows), the wooden head plate (its
+top four), and the wooden arm between them, all turned to face right. Stacked,
+they make a staircase of reach, which is the mod: the same piston, set to go
+further.
 
 Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
 the same script generated art approach as the rest of the suite. Deterministic:
 re-running produces identical bytes. Source pixels are read straight out of the
-vanilla Minecraft jar and scaled nearest neighbour, never smoothed.
+vanilla Minecraft jar (and the mod's own textures) and scaled nearest
+neighbour, never smoothed.
 
 Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
@@ -193,32 +200,85 @@ def scale(pixels, n):
     """Nearest neighbour only: these are pixel textures, never smooth them."""
     return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
 
-def blank(width, height):
-    return [[CLEAR] * width for _ in range(height)]
+def shade(px, factor):
+    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
+            min(255, int(px[2] * factor)), px[3])
+
+
+
+def mod_texture(name):
+    """Read one of the mod's own textures, under its assets/<id>/textures/."""
+    with open(os.path.join(HERE, "src/main/resources/assets/piston-extension/textures/" + name), "rb") as f:
+        return decode_png(f.read())
+
+
+def paste(canvas, sprite, left, top):
+    """Lay a sprite on the canvas, its transparent pixels left out."""
+    for y, row in enumerate(sprite):
+        for x, px in enumerate(row):
+            if px[3] > 0 and 0 <= top + y < len(canvas) and 0 <= left + x < len(canvas[0]):
+                canvas[top + y][left + x] = px
+
+
+def crop(pixels, left, top, width, height):
+    return [row[left:left + width] for row in pixels[top:top + height]]
+
+
+def solid(width, height, colour):
+    return [[colour] * width for _ in range(height)]
+
+
+def outline(canvas, colour):
+    """A one pixel rim round everything opaque, so a shape holds its edge when
+    the mod menu draws the icon at 32px."""
+    h, w = len(canvas), len(canvas[0])
+    out = [row[:] for row in canvas]
+    for y in range(h):
+        for x in range(w):
+            if canvas[y][x][3]:
+                continue
+            if any(0 <= y + dy < h and 0 <= x + dx < w and canvas[y + dy][x + dx][3]
+                   for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                out[y][x] = colour
+    return out
+
+
+GROUND = (0x1B, 0x1D, 0x22, 0xFF)
+RIM = (0x0B, 0x0B, 0x0D, 0xFF)
+
+
+def turn_right(pixels):
+    """Rotate a texture a quarter turn clockwise, so its top faces right."""
+    h, w = len(pixels), len(pixels[0])
+    return [[pixels[h - 1 - x][y] for x in range(h)] for y in range(w)]
+
+
+def piston(blocks):
+    """An extended piston lying on its side, head to the right, 16 tall."""
+    side = vanilla("block/piston_side.png")
+    base = turn_right(side[4:])     # 12 wide: stone, wood edge at its right
+    plate = turn_right(side[:4])    # 4 wide: the head plate
+    # The arm is a four pixel strip of the head's wood running its length.
+    arm_strip = [row[:] for row in side[:4]]
+    length = 12 + 16 * blocks
+    out = [[CLEAR] * length for _ in range(16)]
+    for y in range(4):
+        for x in range(12, length - 4):
+            out[6 + y][x] = arm_strip[y][x % 16]
+    paste(out, base, 0, 0)
+    paste(out, plate, length - 4, 0)
+    return out
 
 
 def build_icon():
-    """An extended piston seen from the side, cut from piston_side: the wooden
-    head band on top, the arm below it, then the block body. The mod's own
-    piston_shaft model textures itself from this same vanilla texture."""
-    piston = vanilla("block/piston_side.png")
-    canvas = blank(16, 16)
-
-    # head plate: the wooden band that piston_side puts in its top four rows
-    for y in range(4):
-        for x in range(16):
-            canvas[y][x] = piston[y][x]
-
-    # arm: four wide, sampling the band so it keeps the vanilla wood grain
-    for y in range(4, 8):
-        for x in range(6, 10):
-            canvas[y][x] = piston[(y - 4) % 4][2 + (x - 6)]
-
-    # body: the grey piston block the arm is pushing out of
-    for y in range(8, 16):
-        for x in range(16):
-            canvas[y][x] = piston[y][x]
-    return scale(canvas, 8)
+    canvas = solid(64, 64, CLEAR)
+    for i, blocks in enumerate((1, 2, 3)):
+        p = piston(blocks)
+        paste(canvas, p, 2, 4 + 20 * i)
+    canvas = outline(canvas, RIM)
+    ground = solid(64, 64, GROUND)
+    paste(ground, canvas, 0, 0)
+    return scale(ground, 2)
 
 
 if __name__ == "__main__":
