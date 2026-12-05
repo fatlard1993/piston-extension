@@ -3,7 +3,7 @@
 	"id": "piston-extension",
 	"version": "${version}",
 	"name": "Piston Extension",
-	"description": "Allows pistons to extend 1-3 blocks by right-clicking to cycle extension length.",
+	"description": "Pistons that push one, two or three blocks, set by right-clicking with an empty hand",
 	"authors": [
 		"justfatlard"
 	],
