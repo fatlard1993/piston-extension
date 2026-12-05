@@ -10,7 +10,8 @@
 		"fabric-client-gametest": [
 			"justfatlard.piston_extension.gametest.SmokeTest",
 			"justfatlard.piston_extension.gametest.LongReachShoves",
-			"justfatlard.piston_extension.gametest.BreaksWhole"
+			"justfatlard.piston_extension.gametest.BreaksWhole",
+			"justfatlard.piston_extension.gametest.RefusesWhole"
 		]
 	},
 	"depends": {

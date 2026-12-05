@@ -1,6 +1,7 @@
 package justfatlard.piston_extension;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import justfatlard.pandorical.api.BlockRegistration;
 import justfatlard.pandorical.api.PandoricalApi;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonHeadBlock;
+import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.level.material.PushReaction;
@@ -81,49 +83,77 @@ public class PistonExtension implements ModInitializer {
 		}
 	}
 
+	/**
+	 * Extends a piston that has nothing out yet {@code length} blocks, pushing what is in the way.
+	 *
+	 * @return false, with the world untouched, when the push cannot happen
+	 */
 	public static boolean placeExtension(ServerLevel level, BlockPos pistonPos,
 			Direction facing, int length, boolean sticky) {
-		int filled = length;
+		Push push = planExtension(level, pistonPos, facing, length, 0);
+		if (push == null) return false;
+		applyExtension(level, pistonPos, facing, length, sticky, push);
+		return true;
+	}
 
-		ArrayList<BlockState> displaced = new ArrayList<>();
+	/**
+	 * The blocks a push moves, in order out from the piston: the first lands just past the head
+	 * and each after it one further, so the last lands {@code filled} out.
+	 */
+	public record Push(List<BlockState> moved, int filled) {}
+
+	/**
+	 * What extending {@code length} out would move, worked out before a single block is touched,
+	 * or null when it cannot be done: something unmovable in the way, more than a vanilla piston
+	 * moves at once, or anything having to go past the edge of the world or into an unloaded
+	 * chunk. Deciding all of it first is the point. Removing each block as it was checked lost
+	 * every block before the one that refused.
+	 *
+	 * <p>Each block in the way is shoved just ahead of whatever is already in front of the piston,
+	 * the head or the block shoved before it, so blocks with gaps between them close up and the
+	 * shove goes on until it reaches a gap it does not need.
+	 *
+	 * @param owned how many blocks out are this piston's own head and shafts, about to be taken
+	 *     down, and so free to stand in
+	 */
+	public static Push planExtension(ServerLevel level, BlockPos pistonPos, Direction facing,
+			int length, int owned) {
 		for (int i = 1; i <= length; i++) {
-			BlockPos p = offsetPos(pistonPos, facing, i);
-			BlockState s = level.getBlockState(p);
-			if (!s.isAir() && !s.canBeReplaced()) {
-				if (!PistonBaseBlock.isPushable(s, level, p, facing, true, facing)) {
-					return false;
-				}
-				displaced.add(s);
-				level.removeBlock(p, true);
-			}
+			if (!canTake(level, offsetPos(pistonPos, facing, i))) return null;
 		}
 
-		if (!displaced.isEmpty()) {
-			int beyondChain = 0;
-			for (int i = length + 1; i <= length + 12; i++) {
-				BlockPos p = offsetPos(pistonPos, facing, i);
-				BlockState s = level.getBlockState(p);
-				if (s.isAir() || s.canBeReplaced()) break;
-				if (!PistonBaseBlock.isPushable(s, level, p, facing, true, facing)) {
-					return false;
-				}
-				beyondChain++;
-			}
+		List<BlockState> moved = new ArrayList<>();
+		int front = length;
+		// Every position looked at here is one canTake has already passed: up to the head in the
+		// loop above, past it as the landing spot of an earlier block.
+		for (int i = owned + 1; i <= front; i++) {
+			BlockPos p = offsetPos(pistonPos, facing, i);
+			BlockState s = level.getBlockState(p);
+			if (s.isAir() || s.canBeReplaced()) continue;
+			if (!PistonBaseBlock.isPushable(s, level, p, facing, true, facing)) return null;
+			if (moved.size() >= PistonStructureResolver.MAX_PUSH_DEPTH) return null;
+			if (!canTake(level, offsetPos(pistonPos, facing, front + 1))) return null;
+			moved.add(s);
+			front++;
+		}
+		return new Push(moved, front);
+	}
 
-			if (displaced.size() + beyondChain > 12) return false;
-			filled = length + displaced.size() + beyondChain;
+	/** A spot a head, a shaft or a pushed block can be set down in without loading anything. */
+	private static boolean canTake(ServerLevel level, BlockPos pos) {
+		return level.isInsideBuildHeight(pos)
+				&& level.getWorldBorder().isWithinBounds(pos)
+				&& level.hasChunkAt(pos);
+	}
 
-			for (int i = beyondChain - 1; i >= 0; i--) {
-				BlockPos from = offsetPos(pistonPos, facing, length + 1 + i);
-				BlockPos to = offsetPos(pistonPos, facing, length + 1 + i + displaced.size());
-				level.setBlock(to, level.getBlockState(from), Block.UPDATE_ALL);
-				level.removeBlock(from, false);
-			}
-
-			for (int i = 0; i < displaced.size(); i++) {
-				BlockPos target = offsetPos(pistonPos, facing, length + 1 + i);
-				level.setBlock(target, displaced.get(i), Block.UPDATE_ALL);
-			}
+	/** Carries out a push {@link #planExtension} found possible, with nothing changed since. */
+	public static void applyExtension(ServerLevel level, BlockPos pistonPos, Direction facing,
+			int length, boolean sticky, Push push) {
+		// Farthest first, so each block lands on a spot whose own block has already gone on ahead.
+		// Every pushed block's old spot is either the landing spot of another or under the head.
+		List<BlockState> moved = push.moved();
+		for (int i = moved.size() - 1; i >= 0; i--) {
+			level.setBlock(offsetPos(pistonPos, facing, length + 1 + i), moved.get(i), Block.UPDATE_ALL);
 		}
 
 		PistonType type = sticky ? PistonType.STICKY : PistonType.DEFAULT;
@@ -140,8 +170,7 @@ public class PistonExtension implements ModInitializer {
 			}
 		}
 
-		shove(level, pistonPos, facing, filled);
-		return true;
+		shove(level, pistonPos, facing, push.filled());
 	}
 
 	/**
