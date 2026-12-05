@@ -7,7 +7,8 @@ A Fabric mod that lets a regular or sticky piston extend up to 3 blocks instead 
 - **Right-click a powered, extended piston with an empty hand** to cycle its extension length between 1, 2, and 3 blocks (an overlay message confirms the new length)
 - Works on both regular and sticky pistons: sticky pistons pull the block back when retracting, and re-adjusting length while extended repositions any stuck block accordingly
 - Adds an intermediate **Piston Shaft** block that fills the gap between the piston base and its head when extended more than 1 block; it behaves as an inert, unmovable connector and is removed automatically when the piston retracts
-- Extension length is persisted per-piston (survives world reloads) via a `SavedData`-backed store
+- Breaking the head or a shaft of a long piston breaks the whole piston, as breaking a vanilla piston's head does
+- Each piston keeps its length through world reloads
 - Shoves whatever is in the way out ahead of the head, as a vanilla piston does; anything with something solid ahead of it stays pinned, and with [xp-crush](https://github.com/fatlard1993/xp-crush) installed a pinned item is crushed for experience
 - Respects vanilla pushable/block-count rules when extending: a push that would fail on a vanilla piston (unmovable blocks, too many blocks in the chain) still fails here
 
