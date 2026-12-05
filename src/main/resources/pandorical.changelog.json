@@ -3,6 +3,10 @@
 		"Pistons that push up to three blocks instead of one. Right-click a powered piston with an empty hand to cycle how far it reaches."
 	],
 	"versions": {
+		"1.1.6": [
+			"A mod menu icon: three pistons side on, pushed out one, two and three blocks, a staircase of reach.",
+			"Describes itself in one short line of what it adds."
+		],
 		"1.1.5": [
 			"Vertical long pistons draw their shaft flush against the body again.",
 			"Breaking a long piston at its head or a shaft breaks the whole piston, as breaking a vanilla piston's head does."
