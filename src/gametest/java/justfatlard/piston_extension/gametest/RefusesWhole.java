@@ -7,16 +7,25 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A long reach that cannot be made changes nothing. Powered against blocks it cannot move, the
  * piston stays in and every block stays where it was; it used to take each block out as it checked
  * it, so stone in front vanished when obsidian further on refused, and stone with a gap in it was
- * shoved over the top of obsidian it never checked.
+ * shoved over the top of obsidian it never checked. Right-clicked toward a reach it cannot make,
+ * the piston passes over that reach to the next, rather than taking its head off and being left
+ * extended with nothing out.
  */
 public final class RefusesWhole implements FabricClientGameTest {
 
@@ -61,6 +70,41 @@ public final class RefusesWhole implements FabricClientGameTest {
 						at(level, x + 1, y, z2, Blocks.STONE, "the near stone"),
 						at(level, x + 3, y, z2, Blocks.STONE, "the far stone"),
 						at(level, x + 5, y, z2, Blocks.OBSIDIAN, "the obsidian past both stones"));
+			}));
+
+			// Pushing two, right-clicked toward three with stone and then obsidian ahead of its
+			// head: three is passed over, and it comes round to one.
+			int z3 = z + 6;
+			build(server, x, y, z3);
+			server.runOnServer(s -> PistonExtensionData.get(s.overworld()).setExtensionLength(new BlockPos(x, y, z3), 2));
+			power(context, server, x, y, z3);
+			server.runCommand("setblock %d %d %d minecraft:stone".formatted(x + 3, y, z3));
+			server.runCommand("setblock %d %d %d minecraft:obsidian".formatted(x + 4, y, z3));
+			expect(server.computeOnServer(s -> at(s.overworld(), x + 2, y, z3, Blocks.PISTON_HEAD,
+					"the head before the click, so the click proves nothing:")));
+			server.runOnServer(s -> {
+				ServerPlayer player = world.getConnection().getServerPlayer();
+				player.setGameMode(GameType.CREATIVE);
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				BlockPos piston = new BlockPos(x, y, z3);
+				player.gameMode.useItemOn(player, s.overworld(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+						new BlockHitResult(Vec3.upFromBottomCenterOf(piston, 1.0), Direction.UP, piston, false));
+			});
+			context.waitTicks(5);
+			expect(server.computeOnServer(s -> {
+				ServerLevel level = s.overworld();
+				BlockPos piston = new BlockPos(x, y, z3);
+				var state = level.getBlockState(piston);
+				if (!(state.getBlock() instanceof PistonBaseBlock) || !state.getValue(PistonBaseBlock.EXTENDED)) {
+					return "the clicked piston is " + state + ", not still extended";
+				}
+				int length = PistonExtensionData.get(level).getExtensionLength(piston);
+				if (length != 1) return "the clicked piston was set to " + length + ", not passed over three to one";
+				return first(
+						at(level, x + 1, y, z3, Blocks.PISTON_HEAD, "one out, where its head should be after coming round to one"),
+						at(level, x + 2, y, z3, Blocks.AIR, "two out, where its old head was"),
+						at(level, x + 3, y, z3, Blocks.STONE, "the stone three could not push"),
+						at(level, x + 4, y, z3, Blocks.OBSIDIAN, "the obsidian"));
 			}));
 		}
 	}

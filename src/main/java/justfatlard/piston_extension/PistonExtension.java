@@ -173,6 +173,17 @@ public class PistonExtension implements ModInitializer {
 		shove(level, pistonPos, facing, push.filled());
 	}
 
+	/** How many blocks out from the piston are its own head and shafts, as removeExtension sees them. */
+	static int extensionSpan(Level level, BlockPos pistonPos, Direction facing) {
+		int span = 0;
+		for (int i = 1; i <= 3; i++) {
+			Block block = level.getBlockState(offsetPos(pistonPos, facing, i)).getBlock();
+			if (!(block instanceof PistonHeadBlock) && block != PISTON_SHAFT) break;
+			span = i;
+		}
+		return span;
+	}
+
 	/**
 	 * Everything in the way shoved out ahead of the blocks now standing in front of the piston,
 	 * as a vanilla piston shoves it. The blocks here are set down at once rather than moved, so
@@ -269,13 +280,36 @@ public class PistonExtension implements ModInitializer {
 
 		PistonExtensionData data = PistonExtensionData.get(serverLevel);
 		int currentLength = data.getExtensionLength(pos);
-		int newLength = (currentLength % 3) + 1;
 		Direction facing = state.getValue(DirectionalBlock.FACING);
 		boolean sticky = state.getBlock() == Blocks.STICKY_PISTON;
+		int owned = extensionSpan(level, pos, facing);
+
+		// The next length round the cycle that can actually be reached, every one of them checked
+		// before the piston's head comes off: one that cannot be reached is passed over rather than
+		// leaving the piston extended with nothing out, and passing over a long reach comes round
+		// to one, which a piston already pushing always has room for.
+		int newLength = currentLength;
+		Push push = null;
+		List<Integer> blocked = new ArrayList<>();
+		for (int step = 1; step <= 3; step++) {
+			int candidate = ((currentLength - 1 + step) % 3) + 1;
+			push = planExtension(serverLevel, pos, facing, candidate, owned);
+			if (push != null) {
+				newLength = candidate;
+				break;
+			}
+			if (candidate != currentLength) blocked.add(candidate);
+		}
+
+		if (push == null || newLength == currentLength) {
+			player.sendOverlayMessage(Component.literal("Piston extension: " + currentLength + " block"
+					+ (currentLength > 1 ? "s" : "") + blockedNote(blocked)));
+			return InteractionResult.SUCCESS;
+		}
 
 		removeExtension(level, pos, facing);
 		data.setExtensionLength(pos, newLength);
-		placeExtension(serverLevel, pos, facing, newLength, sticky);
+		applyExtension(serverLevel, pos, facing, newLength, sticky, push);
 
 		if (sticky && newLength < currentLength) {
 			BlockPos oldStuckPos = offsetPos(pos, facing, currentLength + 1);
@@ -292,8 +326,16 @@ public class PistonExtension implements ModInitializer {
 
 		player.sendOverlayMessage(
 				Component.literal("Piston extension: " + newLength + " block"
-						+ (newLength > 1 ? "s" : "")));
+						+ (newLength > 1 ? "s" : "") + blockedNote(blocked)));
 
 		return InteractionResult.SUCCESS;
+	}
+
+	/** " (3 is blocked)", " (2 and 3 are blocked)", or nothing when every length was in reach. */
+	private static String blockedNote(List<Integer> blocked) {
+		if (blocked.isEmpty()) return "";
+		List<Integer> sorted = blocked.stream().sorted().toList();
+		String which = String.join(" and ", sorted.stream().map(String::valueOf).toList());
+		return " (" + which + (sorted.size() > 1 ? " are" : " is") + " blocked)";
 	}
 }
