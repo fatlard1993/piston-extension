@@ -3,6 +3,11 @@
 		"Pistons that push up to three blocks instead of one. Right-click a powered piston with an empty hand to cycle how far it reaches."
 	],
 	"versions": {
+		"1.1.7": [
+			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
+			"A long piston that cannot make its push leaves every block where it was, instead of losing the ones in front of whatever refused.",
+			"Right-clicking a piston toward a reach it cannot push passes over that reach, rather than leaving the piston extended with no head."
+		],
 		"1.1.6": [
 			"A mod menu icon: three pistons side on, pushed out one, two and three blocks, a staircase of reach.",
 			"Describes itself in one short line of what it adds."
