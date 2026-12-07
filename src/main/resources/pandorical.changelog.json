@@ -3,6 +3,9 @@
 		"Pistons that push up to three blocks instead of one. Right-click a powered piston with an empty hand to cycle how far it reaches."
 	],
 	"versions": {
+		"1.1.8": [
+			"The demo's guide is Engineer as a villager, where npcd is installed."
+		],
 		"1.1.7": [
 			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
 			"A long piston that cannot make its push leaves every block where it was, instead of losing the ones in front of whatever refused.",
