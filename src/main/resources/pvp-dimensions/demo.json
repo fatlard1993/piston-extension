@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Engineer", "disguise": "minecraft:villager" },
     "name": "Piston Extension",
     "icon": "minecraft:piston",
     "about": [
