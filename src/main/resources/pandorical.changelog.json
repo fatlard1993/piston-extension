@@ -3,6 +3,9 @@
 		"Pistons that push up to three blocks instead of one. Right-click a powered piston with an empty hand to cycle how far it reaches."
 	],
 	"versions": {
+		"1.1.9": [
+			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+		],
 		"1.1.8": [
 			"The demo's guide is Engineer as a villager, where npcd is installed."
 		],
