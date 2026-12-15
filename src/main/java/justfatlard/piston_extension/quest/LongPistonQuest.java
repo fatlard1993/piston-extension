@@ -39,11 +39,11 @@ public class LongPistonQuest extends VillagerQuest {
 		ThreadLocalRandom rng = ThreadLocalRandom.current();
 		String[] lines = {
 			this.requesterName + ": \"I want a gate that opens properly. A piston only shoves things one block "
-				+ "and that is not a gate, that is a nudge. Unless - and I am told this works - you tap the piston and it changes its mind.\"",
+				+ "and that is not a gate, that is a nudge. Unless, and I am told this works, you tap the piston and it changes its mind.\"",
 			this.requesterName + ": \"Somebody told me a piston can be made to reach further. Right-click it, apparently, "
 				+ "and it cycles. I want one near here that pushes three, and I want to see it.\"",
 			this.requesterName + ": \"A piston that pushes one block is a door knocker. Set one to three. "
-				+ "You tap it to change it - do not ask me why nobody says so.\""
+				+ "You tap it to change it. Do not ask me why nobody says so.\""
 		};
 		return lines[rng.nextInt(lines.length)];
 	}
@@ -51,7 +51,7 @@ public class LongPistonQuest extends VillagerQuest {
 	@Override
 	public String getObjective() {
 		return "set up a piston near " + this.requesterName + " that reaches " + REQUIRED_REACH
-			+ " blocks - right-click a piston to cycle how far it pushes";
+			+ " blocks: right-click a piston to cycle how far it pushes";
 	}
 
 	@Override
