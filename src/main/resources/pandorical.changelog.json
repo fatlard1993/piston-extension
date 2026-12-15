@@ -5,19 +5,17 @@
 	"group": "Redstone",
 	"versions": {
 		"1.1.9": [
-			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+			"Runs on Minecraft 26.4."
 		],
 		"1.1.8": [
 			"The demo's guide is Engineer as a villager, where npcd is installed."
 		],
 		"1.1.7": [
-			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
 			"A long piston that cannot make its push leaves every block where it was, instead of losing the ones in front of whatever refused.",
 			"Right-clicking a piston toward a reach it cannot push passes over that reach, rather than leaving the piston extended with no head."
 		],
 		"1.1.6": [
-			"A mod menu icon: three pistons side on, pushed out one, two and three blocks, a staircase of reach.",
-			"Describes itself in one short line of what it adds."
+			"A mod menu icon: three pistons side on, pushed out one, two and three blocks, a staircase of reach."
 		],
 		"1.1.5": [
 			"Vertical long pistons draw their shaft flush against the body again.",
@@ -28,9 +26,6 @@
 		],
 		"1.1.3": [
 			"A demo to play in PvP Dimensions' onboarding."
-		],
-		"1.1.2": [
-			"Drop changelog notes for changes nothing in the game shows."
 		],
 		"1.1.0": [
 			"A piston set to push two or three now shoves mobs, players and items out of the way, as a vanilla piston does, instead of leaving them inside the head.",
