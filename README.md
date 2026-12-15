@@ -1,16 +1,16 @@
 # Piston Extension
 
-A Fabric mod that lets a regular or sticky piston extend up to 3 blocks instead of vanilla's fixed 1, with the extension length adjustable per-piston by right-clicking it.
+A piston that reaches one, two or three blocks, set by hand.
 
-## Features
+## What It Does
 
-- **Right-click a powered, extended piston with an empty hand** to cycle its extension length between 1, 2, and 3 blocks (an overlay message confirms the new length)
+- **Right-click a powered, extended piston with an empty hand** to cycle its extension length between 1, 2, and 3 blocks (a message above the hotbar confirms the new length)
 - Works on both regular and sticky pistons: sticky pistons pull the block back when retracting, and re-adjusting length while extended repositions any stuck block accordingly
-- Adds an intermediate **Piston Shaft** block that fills the gap between the piston base and its head when extended more than 1 block; it behaves as an inert, unmovable connector and is removed automatically when the piston retracts
+- A **Piston Shaft** fills the gap between the piston and its head when it reaches more than 1 block; nothing can push it, and it goes when the piston retracts
 - Breaking the head or a shaft of a long piston breaks the whole piston, as breaking a vanilla piston's head does
 - Each piston keeps its length through world reloads
 - Shoves whatever is in the way out ahead of the head, as a vanilla piston does; anything with something solid ahead of it stays pinned, and with [xp-crush](https://github.com/fatlard1993/xp-crush) installed a pinned item is crushed for experience
-- Respects vanilla pushable/block-count rules when extending: a push that would fail on a vanilla piston (unmovable blocks, too many blocks in the chain) still fails here
+- A push that would fail on a vanilla piston (unmovable blocks, too many blocks in the chain) still fails here
 
 ## Learning It
 
@@ -20,14 +20,16 @@ With [village-quests](https://github.com/fatlard1993/village-quests) installed, 
 
 With [block-tip](https://github.com/fatlard1993/block-tip) installed, looking at a piston set to 2 or 3 shows "Pushes 2" or "Pushes 3". A piston at 1 shows nothing, since that is what every piston does.
 
-## Pandorical
+## For server owners
+
+### Pandorical
 
 Piston Extension goes on the server only, and **Pandorical is required there and on every player's client**: the Piston Shaft is a new block, and a client without Pandorical has no entry for it.
 
-## Development
+### Development
 
 Installing is in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
