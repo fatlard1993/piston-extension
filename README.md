@@ -1,5 +1,7 @@
 # Piston Extension
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/piston-extension"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 A piston that reaches one, two or three blocks, set by hand.
 
 ## What It Does
