@@ -30,8 +30,8 @@ public final class LongReachShoves implements FabricClientGameTest {
 
 			// Room ahead: an item where the head lands is shoved on past the glass.
 			build(server, x, y, z, false);
-			server.runCommand("summon minecraft:item %d.5 %d %d.5 {Item:{id:\"minecraft:diamond_sword\",count:1}}".formatted(x + 2, y, z));
-			server.runCommand("summon minecraft:pig %d.5 %d %d.5 {NoAI:1b}".formatted(x + 3, y, z + 0));
+			server.runCommand("summon minecraft:item %s %d %s {Item:{id:\"minecraft:diamond_sword\",count:1}}".formatted(x + 2.5, y, z + 0.5));
+			server.runCommand("summon minecraft:pig %s %d %s {NoAI:1b}".formatted(x + 3.5, y, z + 0.5));
 			context.waitTicks(10);
 			power(context, server, x, y, z);
 			server.runOnServer(s -> {
@@ -47,7 +47,7 @@ public final class LongReachShoves implements FabricClientGameTest {
 			// A wall ahead: the item where the glass lands is crushed.
 			int z2 = z + 6;
 			build(server, x, y, z2, true);
-			server.runCommand("summon minecraft:item %d.5 %d %d.5 {Item:{id:\"minecraft:diamond_sword\",count:1}}".formatted(x + 4, y, z2));
+			server.runCommand("summon minecraft:item %s %d %s {Item:{id:\"minecraft:diamond_sword\",count:1}}".formatted(x + 4.5, y, z2 + 0.5));
 			context.waitTicks(10);
 			power(context, server, x, y, z2);
 			server.runOnServer(s -> {
