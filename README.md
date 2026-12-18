@@ -4,9 +4,9 @@
 
 A piston that reaches one, two or three blocks, set by hand.
 
-## What It Does
+## What it does
 
-- **Right-click a powered, extended piston with an empty hand** to cycle its extension length between 1, 2, and 3 blocks (a message above the hotbar confirms the new length)
+- **Right-click a powered, extended piston with an empty hand** to cycle its extension length between 1, 2, and 3 blocks (a message above the hotbar confirms the new length). A length with something in its way that won't move is skipped, and the message names it as blocked
 - Works on both regular and sticky pistons: sticky pistons pull the block back when retracting, and re-adjusting length while extended repositions any stuck block accordingly
 - A **Piston Shaft** fills the gap between the piston and its head when it reaches more than 1 block; nothing can push it, and it goes when the piston retracts
 - Breaking the head or a shaft of a long piston breaks the whole piston, as breaking a vanilla piston's head does
@@ -14,7 +14,7 @@ A piston that reaches one, two or three blocks, set by hand.
 - Shoves whatever is in the way out ahead of the head, as a vanilla piston does; anything with something solid ahead of it stays pinned, and with [xp-crush](https://github.com/fatlard1993/xp-crush) installed a pinned item is crushed for experience
 - A push that would fail on a vanilla piston (unmovable blocks, too many blocks in the chain) still fails here
 
-## Learning It
+## Learning it
 
 Right-clicking a piston cycles how far it pushes, and there is nothing to find: no recipe, no item, no particle. The block looks identical at every setting, so the only way anyone learns this is being told.
 
@@ -26,7 +26,7 @@ With [block-tip](https://github.com/fatlard1993/block-tip) installed, looking at
 
 ### Pandorical
 
-Piston Extension goes on the server only, and **Pandorical is required there and on every player's client**: the Piston Shaft is a new block, and a client without Pandorical has no entry for it.
+Piston Extension goes on the server only, with [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the Piston Shaft is a new block, and a client without Pandorical has no entry for it.
 
 ### Development
 
