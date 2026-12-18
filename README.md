@@ -4,6 +4,8 @@
 
 A piston that reaches one, two or three blocks, set by hand.
 
+![Three sticky pistons side by side, powered, holding a gold, an emerald and a diamond block up at one, two and three blocks, the longer two on piston shafts](screenshots/piston-reaches.jpg)
+
 ## What it does
 
 - **Right-click a powered, extended piston with an empty hand** to cycle its extension length between 1, 2, and 3 blocks (a message above the hotbar confirms the new length). A length with something in its way that won't move is skipped, and the message names it as blocked

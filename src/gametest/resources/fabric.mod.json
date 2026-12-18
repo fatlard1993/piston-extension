@@ -11,7 +11,8 @@
 			"justfatlard.piston_extension.gametest.SmokeTest",
 			"justfatlard.piston_extension.gametest.LongReachShoves",
 			"justfatlard.piston_extension.gametest.BreaksWhole",
-			"justfatlard.piston_extension.gametest.RefusesWhole"
+			"justfatlard.piston_extension.gametest.RefusesWhole",
+			"justfatlard.piston_extension.gametest.Showcase"
 		]
 	},
 	"depends": {
