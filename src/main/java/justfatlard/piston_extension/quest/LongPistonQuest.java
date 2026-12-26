@@ -7,6 +7,7 @@ import justfatlard.village_quests.quest.VillagerQuest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -38,33 +39,36 @@ public class LongPistonQuest extends VillagerQuest {
 	public String getDescription() {
 		ThreadLocalRandom rng = ThreadLocalRandom.current();
 		String[] lines = {
-			this.requesterName + ": \"I want a gate that opens properly. A piston only shoves things one block "
-				+ "and that is not a gate, that is a nudge. Unless, and I am told this works, you tap the piston and it changes its mind.\"",
-			this.requesterName + ": \"Somebody told me a piston can be made to reach further. Right-click it, apparently, "
-				+ "and it cycles. I want one near here that pushes three, and I want to see it.\"",
-			this.requesterName + ": \"A piston that pushes one block is a door knocker. Set one to three. "
-				+ "You tap it to change it. Do not ask me why nobody says so.\""
+			this.requesterName + ": \"I want a gate that opens wide, and one block isn't enough. Would you build me a piston that pushes three blocks?\"",
+			this.requesterName + ": \"I've heard that a piston can push three blocks, and I'd love to see it! Would you make one here for me?\"",
+			this.requesterName + ": \"Would you set up a piston near me that pushes three blocks? You can change how far it goes with your hand.\""
 		};
 		return lines[rng.nextInt(lines.length)];
 	}
 
 	@Override
 	public String getObjective() {
-		return "set up a piston near " + this.requesterName + " that reaches " + REQUIRED_REACH
-			+ " blocks: right-click a piston to cycle how far it pushes";
+		return "build a piston within " + SEARCH + " blocks of " + this.requesterName + " and turn it on with a lever. Then right-click it with an empty hand until it says "
+			+ REQUIRED_REACH + " blocks";
 	}
 
 	@Override
 	public boolean checkCompletion(ServerPlayer player) {
 		if (!(player.level() instanceof ServerLevel world)) return false;
+		if (longPistonBy(world, this.near)) return true;
 
+		Entity asker = world.getEntity(this.villagerUuid);
+		return asker != null && longPistonBy(world, asker.blockPosition());
+	}
+
+	private static boolean longPistonBy(ServerLevel world, BlockPos middle) {
 		PistonExtensionData data = PistonExtensionData.get(world);
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
 		for (int dx = -SEARCH; dx <= SEARCH; dx++) {
 			for (int dy = -SEARCH; dy <= SEARCH; dy++) {
 				for (int dz = -SEARCH; dz <= SEARCH; dz++) {
-					cursor.set(this.near.getX() + dx, this.near.getY() + dy, this.near.getZ() + dz);
+					cursor.set(middle.getX() + dx, middle.getY() + dy, middle.getZ() + dz);
 					if (!world.isLoaded(cursor)) continue;
 
 					BlockState state = world.getBlockState(cursor);
