@@ -20,7 +20,7 @@ A piston that reaches one, two or three blocks, set by hand.
 
 Right-clicking a piston cycles how far it pushes, and there is nothing to find: no recipe, no item, no particle. The block looks identical at every setting, so the only way anyone learns this is being told.
 
-With [village-quests](https://github.com/fatlard1993/village-quests) installed, a mason or toolsmith wants a gate that actually opens and asks you to set a piston to a reach of three. One is what a piston already does and two could be an accident; three is unmistakably somebody who knows.
+With [village-quests](https://github.com/fatlard1993/village-quests) installed, a mason who knows you may offer to show you: one short lesson, setting a piston near them to push three blocks. One is what a piston already does and two could be a stray click.
 
 With [block-tip](https://github.com/fatlard1993/block-tip) installed, looking at a piston set to 2 or 3 shows "Pushes 2" or "Pushes 3". A piston at 1 shows nothing, since that is what every piston does.
 

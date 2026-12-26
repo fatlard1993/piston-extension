@@ -58,6 +58,9 @@ dependencies {
 				" this mod compiles against its API.")
 		}
 		compileOnly files(villageQuestsJar)
+		// In the tests, so the mason's lesson is seen registered and finished.
+		gametestCompileOnly files(villageQuestsJar)
+		gametestRuntimeOnly files(villageQuestsJar)
 	}
 
 	// Optional: xp-crush integration, compile-only and never bundled, resolved the same way.

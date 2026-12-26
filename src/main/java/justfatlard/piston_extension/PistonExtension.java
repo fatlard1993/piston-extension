@@ -47,9 +47,9 @@ public class PistonExtension implements ModInitializer {
          justfatlard.piston_extension.integration.PistonTipRegistration.register();
       }
 
-		// Guarded class load: PistonQuestRegistration names village-quests types.
+		// Guarded class load: PistonLesson names village-quests types.
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("village-quests-justfatlard")) {
-			justfatlard.piston_extension.integration.PistonQuestRegistration.register();
+			justfatlard.piston_extension.integration.PistonLesson.register();
 		}
 
 		if (PandoricalApi.isAvailable()) {
