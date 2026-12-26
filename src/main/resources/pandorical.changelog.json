@@ -4,6 +4,9 @@
 	],
 	"group": "Redstone",
 	"versions": {
+		"1.1.14": [
+			"The long piston quest says how to set one to three blocks, and finds it beside the villager wherever they've gone."
+		],
 		"1.1.10": [
 			"The piston shaft is named, so Block Tip shows Piston Shaft instead of a raw key."
 		],
