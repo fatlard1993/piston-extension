@@ -4,6 +4,9 @@
 	],
 	"group": "Redstone",
 	"versions": {
+		"1.1.15": [
+			"A mason may show you how to make a piston push three blocks, in place of asking for one they had no use for."
+		],
 		"1.1.14": [
 			"The long piston quest says how to set one to three blocks, and finds it beside the villager wherever they've gone."
 		],
