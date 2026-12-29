@@ -4,6 +4,9 @@
 	],
 	"group": "Redstone",
 	"versions": {
+		"1.1.16": [
+			"A long reach pops a torch, a bed or a shulker box in its way as a piston does, and it drops."
+		],
 		"1.1.15": [
 			"A mason may show you how to make a piston push three blocks, in place of asking for one they had no use for."
 		],
