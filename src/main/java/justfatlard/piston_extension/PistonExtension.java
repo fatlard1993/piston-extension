@@ -98,9 +98,10 @@ public class PistonExtension implements ModInitializer {
 
 	/**
 	 * The blocks a push moves, in order out from the piston: the first lands just past the head
-	 * and each after it one further, so the last lands {@code filled} out.
+	 * and each after it one further, so the last lands {@code filled} out. Those in {@code popped}
+	 * break where they stand and drop, as a piston breaks a torch or a shulker box.
 	 */
-	public record Push(List<BlockState> moved, int filled) {}
+	public record Push(List<BlockState> moved, List<BlockPos> popped, int filled) {}
 
 	/**
 	 * What extending {@code length} out would move, worked out before a single block is touched,
@@ -123,6 +124,7 @@ public class PistonExtension implements ModInitializer {
 		}
 
 		List<BlockState> moved = new ArrayList<>();
+		List<BlockPos> popped = new ArrayList<>();
 		int front = length;
 		// Every position looked at here is one canTake has already passed: up to the head in the
 		// loop above, past it as the landing spot of an earlier block.
@@ -131,12 +133,17 @@ public class PistonExtension implements ModInitializer {
 			BlockState s = level.getBlockState(p);
 			if (s.isAir() || s.canBeReplaced()) continue;
 			if (!PistonBaseBlock.isPushable(s, level, p, facing, true, facing)) return null;
+			// Pushable, the game says of these too: it means a piston may go through them.
+			if (s.getPistonPushReaction() == PushReaction.POPPED) {
+				popped.add(p);
+				continue;
+			}
 			if (moved.size() >= PistonStructureResolver.MAX_PUSH_DEPTH) return null;
 			if (!canTake(level, offsetPos(pistonPos, facing, front + 1))) return null;
 			moved.add(s);
 			front++;
 		}
-		return new Push(moved, front);
+		return new Push(moved, popped, front);
 	}
 
 	/** A spot a head, a shaft or a pushed block can be set down in without loading anything. */
@@ -149,6 +156,11 @@ public class PistonExtension implements ModInitializer {
 	/** Carries out a push {@link #planExtension} found possible, with nothing changed since. */
 	public static void applyExtension(ServerLevel level, BlockPos pistonPos, Direction facing,
 			int length, boolean sticky, Push push) {
+		for (BlockPos pos : push.popped()) {
+			// A bed's or a tall flower's other half goes with the first.
+			if (level.getBlockState(pos).getPistonPushReaction() == PushReaction.POPPED) level.destroyBlock(pos, true);
+		}
+
 		// Farthest first, so each block lands on a spot whose own block has already gone on ahead.
 		// Every pushed block's old spot is either the landing spot of another or under the head.
 		List<BlockState> moved = push.moved();
